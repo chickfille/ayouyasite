@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Ayouya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0407;
+    --bg-wine: #1a0612;
+    --pink: #ffb6c8;
+    --pink-soft: #ffd9e3;
+    --cream: #f4e6d6;
+    --gold: #e8c9a0;
+    --glow: rgba(255, 182, 200, 0.55);
+    --code-bg: rgba(20, 8, 14, 0.65);
+    --code-border: rgba(255, 182, 200, 0.18);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: var(--bg-deep);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body { cursor: none; }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 20%, rgba(255, 182, 200, 0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 15% 85%, rgba(232, 201, 160, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 70%, rgba(245, 163, 184, 0.10) 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-wine) 0%, var(--bg-deep) 70%, #000 100%);
+    animation: bgBreathe 14s ease-in-out infinite;
+  }
+  @keyframes bgBreathe {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50%      { transform: scale(1.04); filter: brightness(1.1); }
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 1;
+    pointer-events: none; opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  canvas#hearts { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+
+  .cursor {
+    position: fixed; top: 0; left: 0;
+    width: 14px; height: 14px;
+    border: 1px solid var(--pink-soft);
+    border-radius: 50%;
+    pointer-events: none; z-index: 100;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+    box-shadow: 0 0 12px rgba(255, 217, 227, 0.6);
+  }
+
+  .section {
+    position: relative; z-index: 5;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 4rem 1.5rem; text-align: center;
+  }
+
+  /* HERO */
+  .hero { overflow: hidden; }
+  .hero-tagline {
+    font-style: italic; font-weight: 300;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    margin-bottom: 2.5rem;
+    animation: fadeIn 2s 0.4s forwards;
+  }
+  .hero-tagline::before, .hero-tagline::after { content: '—'; opacity: 0.6; margin: 0 1em; }
+
+  .hero-name {
+    font-family: 'Italiana', serif; font-weight: 400;
+    font-size: clamp(3rem, 13vw, 10rem);
+    letter-spacing: 0.04em;
+    color: var(--cream);
+    line-height: 0.9;
+    text-shadow: 0 0 30px rgba(255,182,200,.45), 0 0 70px rgba(255,182,200,.25), 0 0 120px rgba(255,182,200,.15);
+  }
+  .hero-name span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(60px) scale(0.9);
+    filter: blur(8px);
+    animation: letterIn 2s forwards cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-name span:nth-child(1) { animation-delay: 0.7s; }
+  .hero-name span:nth-child(2) { animation-delay: 0.85s; }
+  .hero-name span:nth-child(3) { animation-delay: 1.0s; }
+  .hero-name span:nth-child(4) { animation-delay: 1.15s; }
+  .hero-name span:nth-child(5) { animation-delay: 1.3s; }
+  .hero-name span:nth-child(6) { animation-delay: 1.45s; }
+  @keyframes letterIn { to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+
+  .hero-subtitle {
+    font-style: italic; font-weight: 300;
+    font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+    letter-spacing: 0.18em;
+    color: var(--pink-soft);
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeIn 2s 2.6s forwards;
+  }
+
+  /* CENTER HEART + RIPPLES */
+  .center-heart {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(280px, 50vw, 580px);
+    height: clamp(280px, 50vw, 580px);
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    animation: heartReveal 3s 1.5s forwards;
+  }
+  .center-heart svg.main-heart {
+    width: 100%; height: 100%;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255,182,200,.7)) drop-shadow(0 0 80px rgba(255,182,200,.35)) blur(0.5px);
+  }
+  @keyframes heartReveal { to { opacity: 0.28; } }
+  @keyframes heartBeat {
+    0%   { transform: scale(1); }
+    14%  { transform: scale(1.12); }
+    28%  { transform: scale(1); }
+    42%  { transform: scale(1.07); }
+    70%, 100% { transform: scale(1); }
+  }
+
+  .ripple {
+    position: absolute; inset: 15%;
+    border: 1.5px solid rgba(255, 182, 200, 0.5);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: rippleOut 1.4s ease-out infinite;
+  }
+  .ripple:nth-child(2) { animation-delay: 0.42s; }
+  .ripple:nth-child(3) { animation-delay: 0.84s; }
+  @keyframes rippleOut {
+    0%   { transform: scale(0.6); opacity: 0.7; border-width: 2px; }
+    80%  { opacity: 0; }
+    100% { transform: scale(1.6); opacity: 0; border-width: 0.5px; }
+  }
+
+  /* EKG */
+  .ekg-wrap {
+    position: absolute;
+    bottom: 7rem; left: 50%;
+    transform: translateX(-50%);
+    width: min(540px, 90vw);
+    height: 70px;
+    opacity: 0;
+    animation: fadeIn 1.8s 3s forwards;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .ekg-label, .ekg-bpm {
+    position: absolute; top: -1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .ekg-label { left: 0; color: var(--pink); }
+  .ekg-bpm   { right: 0; color: var(--gold); letter-spacing: 0.2em; }
+  canvas#ekg { width: 100%; height: 100%; display: block; }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeIn 2s 3.4s forwards, floatUpDown 2.5s 3.4s ease-in-out infinite;
+  }
+  @keyframes floatUpDown {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, -8px); }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* DEV SECTION */
+  .dev-section { padding: 7rem 1.5rem; }
+  .dev-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: var(--pink);
+    opacity: 0.85;
+    margin-bottom: 0.8rem;
+    text-transform: lowercase;
+  }
+  .dev-headline {
+    font-family: 'Italiana', serif;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    color: var(--cream);
+    letter-spacing: 0.04em;
+    margin-bottom: 4rem;
+    text-shadow: 0 0 30px rgba(255, 182, 200, 0.3);
+  }
+  .dev-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    width: 100%;
+    max-width: 1100px;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .dev-grid { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  .equation-card, .code-card {
+    position: relative;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+  }
+  .equation-card { padding: 1.5rem; }
+  .code-card { overflow: hidden; }
+
+  .card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--pink-soft);
+    opacity: 0.6;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+  canvas#equation { flex: 1; width: 100%; min-height: 220px; display: block; }
+
+  .equations {
+    margin-top: 1.2rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.72rem, 1.4vw, 0.88rem);
+    line-height: 1.9;
+    color: var(--cream);
+    opacity: 0.85;
+  }
+  .equations .label { color: var(--pink); }
+  .equations .num   { color: var(--gold); }
+
+  .code-header {
+    display: flex; align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(0,0,0,0.25);
+    border-bottom: 1px solid var(--code-border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff6b8a; }
+  .dot.y { background: #f5c264; }
+  .dot.g { background: #a8d89c; }
+  .filename {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--pink-soft);
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+  .code-body {
+    flex: 1;
+    padding: 1.25rem 1rem 1.25rem 1.25rem;
+    text-align: left;
+    overflow: hidden;
+  }
+  .code-body pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.72rem, 1.4vw, 0.86rem);
+    line-height: 1.7;
+    color: var(--cream);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .kw  { color: #ff9bb5; font-weight: 500; }
+  .str { color: #ffd9a3; }
+  .fn  { color: var(--pink-soft); }
+  .cmt { color: #8a6678; font-style: italic; }
+  .num { color: var(--gold); }
+  .pn  { color: #d8b4c4; }
+  .tender {
+    color: var(--pink);
+    font-weight: 500;
+    text-shadow: 0 0 14px var(--glow);
+  }
+  .mark { color: var(--gold); opacity: 0.7; margin-right: 4px; }
+  .sig {
+    font-style: italic;
+    color: var(--pink-soft);
+    opacity: 0.9;
+  }
+  .typer-cursor {
+    display: inline-block;
+    width: 7px; height: 1em;
+    background: var(--pink);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    animation: blink 0.9s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .stats-bar {
+    margin-top: 2.5rem;
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  @media (max-width: 700px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+  .stat { text-align: left; font-family: 'JetBrains Mono', monospace; }
+  .stat-key {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--pink);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+  .stat-val {
+    font-size: clamp(1rem, 2.4vw, 1.4rem);
+    color: var(--cream);
+    font-weight: 500;
+  }
+  .stat-val.ok { color: #b8e0a8; }
+
+  /* MESSAGE */
+  .message-section { padding: 8rem 1.5rem; }
+  .message {
+    max-width: 720px;
+    font-style: italic; font-weight: 300;
+    font-size: clamp(1.5rem, 3.6vw, 2.6rem);
+    line-height: 1.55;
+    color: var(--cream);
+    letter-spacing: 0.01em;
+  }
+  .message .accent {
+    color: var(--pink);
+    font-weight: 400;
+    text-shadow: 0 0 20px var(--glow);
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1rem;
+    margin: 4rem auto;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+  .divider .line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .divider .symbol { font-family: 'Italiana', serif; font-size: 1.4rem; opacity: 0.8; }
+  .signoff {
+    font-family: 'Italiana', serif;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    letter-spacing: 0.12em;
+    color: var(--pink-soft);
+    text-shadow: 0 0 25px var(--glow), 0 0 50px rgba(255, 182, 200, 0.3);
+    margin-top: 1rem;
+    text-transform: lowercase;
+    line-height: 1.4;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(60px);
+    filter: blur(6px);
+    transition: opacity 2s ease, transform 2s ease, filter 2s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+  .footer {
+    position: relative; z-index: 5;
+    text-align: center;
+    padding: 3rem 1.5rem 4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.4;
+  }
+  .footer .pulse { display: inline-block; color: var(--pink); animation: smallPulse 1.4s ease-in-out infinite; }
+  @keyframes smallPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50%      { transform: scale(1.3); opacity: 1; }
+  }
+
+  @media (hover: none) { body { cursor: auto; } .cursor { display: none; } }
+  @media (max-width: 600px) {
+    .hero-tagline { letter-spacing: 0.3em; }
+    .hero-tagline::before, .hero-tagline::after { margin: 0 0.5em; }
+    .signoff { letter-spacing: 0.08em; }
+    .ekg-wrap { bottom: 6rem; height: 56px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="grain"></div>
+  <canvas id="hearts"></canvas>
+  <div class="cursor" id="cursor"></div>
+
+  <!-- HERO -->
+  <section class="section hero">
+    <div class="center-heart">
+      <span class="ripple"></span>
+      <span class="ripple"></span>
+      <span class="ripple"></span>
+      <svg class="main-heart" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="heartGrad" cx="45%" cy="35%" r="65%">
+            <stop offset="0%"  stop-color="#ffe9f0"/>
+            <stop offset="55%" stop-color="#ffb6c8"/>
+            <stop offset="100%" stop-color="#a85975"/>
+          </radialGradient>
+        </defs>
+        <path d="M50,84 C50,84 10,57 10,32 C10,18 20,9 31,9 C42,9 48,18 50,22 C52,18 58,9 69,9 C80,9 90,18 90,32 C90,57 50,84 50,84 Z" fill="url(#heartGrad)"/>
+      </svg>
+    </div>
+
+    <p class="hero-tagline">for you</p>
+    <h1 class="hero-name"><span>a</span><span>y</span><span>o</span><span>u</span><span>y</span><span>a</span></h1>
+    <p class="hero-subtitle">every heartbeat, yours</p>
+
+    <div class="ekg-wrap">
+      <span class="ekg-label">my heartbeat</span>
+      <span class="ekg-bpm" id="bpm-display">—— bpm</span>
+      <canvas id="ekg"></canvas>
+    </div>
+
+    <div class="scroll-cue">scroll</div>
+  </section>
+
+  <!-- DEV LOVE -->
+  <section class="section dev-section">
+    <div class="reveal">
+      <div class="dev-grid">
+
+        <div class="equation-card">
+          <p class="card-title">your heart, in numbers</p>
+          <canvas id="equation"></canvas>
+          <div class="equations">
+            <div><span class="label">x(t)</span> = <span class="num">16</span> sin³(t)</div>
+            <div><span class="label">y(t)</span> = <span class="num">13</span> cos(t) − <span class="num">5</span> cos(<span class="num">2</span>t) − <span class="num">2</span> cos(<span class="num">3</span>t) − cos(<span class="num">4</span>t)</div>
+            <div style="opacity:0.5; margin-top: 0.5rem;"><span class="label">t</span> ∈ <span class="num">[0, 2π]</span></div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+            <span class="filename" id="filename">aya.js</span>
+          </div>
+          <div class="code-body">
+            <pre id="code-typer"></pre>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-key">heartbeats</div>
+          <div class="stat-val" id="stat-beats">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-key">hearts drawn</div>
+          <div class="stat-val" id="stat-rendered">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-key">time spent</div>
+          <div class="stat-val" id="stat-uptime">0s</div>
+        </div>
+        <div class="stat">
+          <div class="stat-key">forever</div>
+          <div class="stat-val ok">✓ certain</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MESSAGE -->
+  <!-- 💌 EDIT THIS MESSAGE — keep <span class="accent"> tags for highlighted words -->
+  <section class="section message-section">
+    <div class="reveal">
+      <p class="message">
+        if there's another universe, another version of me — i hope he found you too. there is no version of this where i don't love <span class="accent">you</span>.
+      </p>
+      <div class="divider">
+        <span class="line"></span>
+        <span class="symbol">♡</span>
+        <span class="line"></span>
+      </div>
+      <p class="signoff">i will always love you, bebe ♡</p>
+    </div>
+  </section>
+
+  <div class="footer">click anywhere <span class="pulse">♡</span> made for you</div>
+
+<script>
+/* HEART PARTICLES */
+const canvas = document.getElementById('hearts');
+const ctx = canvas.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+let W = window.innerWidth, H = window.innerHeight;
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(1,0,0,1,0,0); ctx.scale(dpr, dpr);
+}
+resize();
+window.addEventListener('resize', resize);
+
+let heartsRendered = 0;
+function drawHeart(x, y, size, alpha, hue=340) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  const s = size / 30;
+  ctx.scale(s, s);
+  ctx.shadowBlur = 22;
+  ctx.shadowColor = `hsla(${hue}, 80%, 78%, ${alpha})`;
+  ctx.beginPath();
+  ctx.moveTo(0, 9);
+  ctx.bezierCurveTo(-16, -6, -24, -2, -24, 9);
+  ctx.bezierCurveTo(-24, 19, -10, 26, 0, 34);
+  ctx.bezierCurveTo(10, 26, 24, 19, 24, 9);
+  ctx.bezierCurveTo(24, -2, 16, -6, 0, 9);
+  ctx.closePath();
+  const grad = ctx.createRadialGradient(-6, 0, 2, 0, 6, 28);
+  grad.addColorStop(0,   `hsla(${hue}, 100%, 92%, 1)`);
+  grad.addColorStop(0.5, `hsla(${hue}, 78%, 78%, 1)`);
+  grad.addColorStop(1,   `hsla(${hue}, 50%, 55%, 1)`);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+  heartsRendered++;
+}
+
+class Heart {
+  constructor(x, y, opts = {}) {
+    this.x = x ?? Math.random() * W;
+    this.y = y ?? H + 20 + Math.random() * 60;
+    this.size  = opts.size  ?? (7 + Math.random() * 20);
+    this.vx    = opts.vx    ?? (Math.random() - 0.5) * 0.3;
+    this.vy    = opts.vy    ?? -(0.25 + Math.random() * 0.65);
+    this.alpha = opts.alpha ?? (0.25 + Math.random() * 0.55);
+    this.maxAlpha = this.alpha;
+    this.hue   = opts.hue   ?? (335 + Math.random() * 18);
+    this.life  = opts.life  ?? Infinity;
+    this.age   = 0;
+    this.swayPhase = Math.random() * Math.PI * 2;
+    this.swaySpeed = 0.005 + Math.random() * 0.012;
+    this.swayAmp   = 0.3 + Math.random() * 1.3;
+    this.gravity   = opts.gravity ?? 0;
+  }
+  update() {
+    this.swayPhase += this.swaySpeed;
+    this.x += this.vx + Math.sin(this.swayPhase) * this.swayAmp * 0.25;
+    this.y += this.vy;
+    this.vy += this.gravity;
+    this.age++;
+    if (this.life !== Infinity) {
+      const t = this.age / this.life;
+      this.alpha = this.maxAlpha * Math.max(0, 1 - t * t);
+    }
+  }
+  draw() { drawHeart(this.x, this.y, this.size, this.alpha, this.hue); }
+  isDead() { return this.y < -60 || this.age > this.life || this.alpha <= 0.01; }
+}
+
+const hearts = [];
+for (let i = 0; i < 35; i++) {
+  const h = new Heart(); h.y = Math.random() * H; hearts.push(h);
+}
+function spawnAmbient() {
+  const c = hearts.reduce((n,h) => n + (h.life === Infinity ? 1 : 0), 0);
+  if (c < 55) hearts.push(new Heart());
+}
+function burst(x, y) {
+  for (let i = 0; i < 20; i++) {
+    const a = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
+    const sp = 1.8 + Math.random() * 3;
+    hearts.push(new Heart(x, y, {
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      size: 11 + Math.random() * 16, alpha: 0.95,
+      life: 80 + Math.random() * 50, gravity: 0.05,
+      hue: 335 + Math.random() * 20
+    }));
+  }
+}
+window.addEventListener('click', e => burst(e.clientX, e.clientY));
+window.addEventListener('touchstart', e => {
+  for (const t of e.touches) burst(t.clientX, t.clientY);
+}, { passive: true });
+
+const cursor = document.getElementById('cursor');
+let lastTrail = 0;
+window.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+  const now = performance.now();
+  if (now - lastTrail > 70) {
+    lastTrail = now;
+    hearts.push(new Heart(
+      e.clientX + (Math.random() - 0.5) * 12,
+      e.clientY + (Math.random() - 0.5) * 12,
+      { vx: (Math.random() - 0.5) * 0.4, vy: -0.25 - Math.random() * 0.5,
+        size: 5 + Math.random() * 7, alpha: 0.55,
+        life: 55 + Math.random() * 30, hue: 340 + Math.random() * 15 }
+    ));
+  }
+});
+
+let frame = 0;
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  if (frame % 25 === 0) spawnAmbient();
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    hearts[i].update(); hearts[i].draw();
+    if (hearts[i].isDead()) hearts.splice(i, 1);
+  }
+  frame++;
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* EKG */
+const ekg = document.getElementById('ekg');
+const ekgCtx = ekg.getContext('2d');
+let ekgW, ekgH;
+function resizeEKG() {
+  const r = ekg.getBoundingClientRect();
+  ekgW = r.width; ekgH = r.height;
+  ekg.width = ekgW * dpr; ekg.height = ekgH * dpr;
+  ekgCtx.setTransform(1,0,0,1,0,0); ekgCtx.scale(dpr, dpr);
+}
+resizeEKG();
+window.addEventListener('resize', resizeEKG);
+
+function ekgSample(p) {
+  if (p < 0.08) return 0;
+  if (p < 0.16) return Math.sin((p - 0.08) / 0.08 * Math.PI) * 0.12;
+  if (p < 0.22) return 0;
+  if (p < 0.24) return -0.08;
+  if (p < 0.265) return 0.85;
+  if (p < 0.29) return -0.25;
+  if (p < 0.40) return 0;
+  if (p < 0.55) return Math.sin((p - 0.40) / 0.15 * Math.PI) * 0.20;
+  return 0;
+}
+
+const HEARTBEAT_PERIOD_MS = 1400;
+let beatCount = 0;
+let lastBeatPhase = 1;
+const ekgBuffer = new Array(240).fill(0);
+const ekgStart = performance.now();
+
+function drawEKGFrame() {
+  const now = performance.now();
+  const phase = ((now - ekgStart) % HEARTBEAT_PERIOD_MS) / HEARTBEAT_PERIOD_MS;
+  if (phase < lastBeatPhase) beatCount++;
+  lastBeatPhase = phase;
+  ekgBuffer.shift();
+  ekgBuffer.push(ekgSample(phase));
+
+  ekgCtx.clearRect(0, 0, ekgW, ekgH);
+  ekgCtx.strokeStyle = 'rgba(255, 182, 200, 0.08)';
+  ekgCtx.lineWidth = 1;
+  ekgCtx.beginPath();
+  ekgCtx.moveTo(0, ekgH / 2);
+  ekgCtx.lineTo(ekgW, ekgH / 2);
+  ekgCtx.stroke();
+
+  ekgCtx.shadowBlur = 10;
+  ekgCtx.shadowColor = '#ffb6c8';
+  ekgCtx.strokeStyle = '#ffb6c8';
+  ekgCtx.lineWidth = 1.6;
+  ekgCtx.lineJoin = 'round';
+  ekgCtx.beginPath();
+  for (let i = 0; i < ekgBuffer.length; i++) {
+    const x = (i / (ekgBuffer.length - 1)) * ekgW;
+    const y = ekgH / 2 - ekgBuffer[i] * (ekgH * 0.55);
+    if (i === 0) ekgCtx.moveTo(x, y);
+    else ekgCtx.lineTo(x, y);
+  }
+  ekgCtx.stroke();
+
+  const lastY = ekgH / 2 - ekgBuffer[ekgBuffer.length - 1] * (ekgH * 0.55);
+  ekgCtx.shadowBlur = 18;
+  ekgCtx.fillStyle = '#ffe9f0';
+  ekgCtx.beginPath();
+  ekgCtx.arc(ekgW - 2, lastY, 2.5, 0, Math.PI * 2);
+  ekgCtx.fill();
+
+  requestAnimationFrame(drawEKGFrame);
+}
+drawEKGFrame();
+
+const bpmDisplay = document.getElementById('bpm-display');
+const targetBPM = Math.round(60000 / HEARTBEAT_PERIOD_MS);
+let displayedBPM = 0;
+setInterval(() => {
+  if (displayedBPM < targetBPM) {
+    displayedBPM += Math.ceil((targetBPM - displayedBPM) / 6);
+    if (displayedBPM > targetBPM) displayedBPM = targetBPM;
+  }
+  const wobble = Math.sin(performance.now() / 1800) * 1.2;
+  bpmDisplay.textContent = `${Math.round(displayedBPM + wobble)} bpm`;
+}, 120);
+
+/* PARAMETRIC HEART CURVE */
+const eqCanvas = document.getElementById('equation');
+const eqCtx = eqCanvas.getContext('2d');
+let eqW, eqH;
+function resizeEq() {
+  const r = eqCanvas.getBoundingClientRect();
+  eqW = r.width; eqH = r.height;
+  if (!eqW || !eqH) return;
+  eqCanvas.width = eqW * dpr; eqCanvas.height = eqH * dpr;
+  eqCtx.setTransform(1,0,0,1,0,0); eqCtx.scale(dpr, dpr);
+  eqCtx.fillStyle = 'rgba(20, 8, 14, 1)';
+  eqCtx.fillRect(0, 0, eqW, eqH);
+}
+new ResizeObserver(resizeEq).observe(eqCanvas);
+
+let tParam = 0;
+const T_STEP = 0.025;
+function drawEquationFrame() {
+  if (!eqW) { requestAnimationFrame(drawEquationFrame); return; }
+  eqCtx.fillStyle = 'rgba(20, 8, 14, 0.045)';
+  eqCtx.fillRect(0, 0, eqW, eqH);
+
+  const cx = eqW / 2;
+  const cy = eqH / 2;
+  const baseScale = Math.min(eqW, eqH) / 38;
+
+  for (let s = 0; s < 4; s++) {
+    const t = tParam + s * T_STEP;
+    const x =  16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    const px = cx + x * baseScale;
+    const py = cy + y * baseScale;
+
+    eqCtx.shadowBlur = 14;
+    eqCtx.shadowColor = '#ffb6c8';
+    eqCtx.fillStyle = `hsl(${340 + Math.sin(t) * 10}, 90%, 85%)`;
+    eqCtx.beginPath();
+    eqCtx.arc(px, py, 1.6, 0, Math.PI * 2);
+    eqCtx.fill();
+  }
+
+  tParam += T_STEP * 4;
+  if (tParam > Math.PI * 6) tParam = 0;
+  requestAnimationFrame(drawEquationFrame);
+}
+drawEquationFrame();
+
+/* CODE TYPEWRITER — cycles through 4 love-letter snippets */
+const codeVersions = [
+  {
+    file: 'aya.js',
+    text:
+`const aya = {
+  laugh:    'my favourite sound',
+  smile:    'undefeated, world record',
+  eyes:     'i could get lost in them',
+  presence: 'home',
+};
+
+let me = { lucky: false };
+
+while (alive) {
+  think(aya);
+  me.lucky = true;
+}
+
+// status: irreversibly hers
+// memory leak: intentional`
+  },
+  {
+    file: 'reasons.js',
+    text:
+`const reasons = [
+  'the way she laughs',
+  'how she says my name',
+  'her hand in mine',
+  'the small things — all of them',
+];
+
+reasons.forEach(r => {
+  remember(r);
+});
+
+// total reasons: still counting
+// list: never ends`
+  },
+  {
+    file: 'heart.js',
+    text:
+`const heart = {
+  owner:     'ayouya',
+  capacity:  Infinity,
+  refunds:   false,
+  warranty:  'lifetime',
+};
+
+while (alive) {
+  heart.beat();
+  heart.skip(aya);
+}
+
+// uptime: every day with you
+// errors: zero`
+  },
+  {
+    file: 'forever.js',
+    text:
+`import { everything } from 'ayouya';
+
+const me = {
+  before: 'searching',
+  after:  'home',
+};
+
+while (alive) {
+  me.feel(everything);
+}
+
+// dependencies: just one
+// version: forever`
+  },
+];
+
+function highlight(s) {
+  let h = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  h = h.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
+  h = h.replace(/('[^']*')/g, '<span class="str">$1</span>');
+  h = h.replace(/\b(const|let|while|return|new|true|false|import|from|if|else)\b/g, '<span class="kw">$1</span>');
+  h = h.replace(/\b(think|remember|forEach|beat|skip|feel)\b(?=\()/g, '<span class="fn">$1</span>');
+  h = h.replace(/\b(Infinity|null|undefined)\b/g, '<span class="num">$1</span>');
+  h = h.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>');
+  h = h.replace(/^(\s+)([a-zA-Z_]+)(:)/gm, '$1<span class="pn">$2</span>$3');
+  return h;
+}
+
+const codeEl = document.getElementById('code-typer');
+const fileEl = document.getElementById('filename');
+let codeVersionIdx = 0;
+let typeIdx = 0;
+let typing = false;
+
+function typeNext() {
+  const codeText = codeVersions[codeVersionIdx].text;
+  if (typeIdx <= codeText.length) {
+    codeEl.innerHTML = highlight(codeText.slice(0, typeIdx)) + '<span class="typer-cursor"></span>';
+    typeIdx++;
+    const ch = codeText[typeIdx - 1];
+    let delay = 18 + Math.random() * 22;
+    if (ch === '\n') delay = 120;
+    if (ch === ' ') delay = 12;
+    setTimeout(typeNext, delay);
+  } else {
+    setTimeout(() => {
+      typeIdx = 0;
+      codeVersionIdx = (codeVersionIdx + 1) % codeVersions.length;
+      if (fileEl) fileEl.textContent = codeVersions[codeVersionIdx].file;
+      codeEl.innerHTML = '<span class="typer-cursor"></span>';
+      setTimeout(typeNext, 600);
+    }, 5500);
+  }
+}
+
+const codeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !typing) { typing = true; typeNext(); }
+  });
+}, { threshold: 0.2 });
+codeObserver.observe(codeEl);
+
+/* LIVE STATS */
+const statBeats = document.getElementById('stat-beats');
+const statRendered = document.getElementById('stat-rendered');
+const statUptime = document.getElementById('stat-uptime');
+const startTime = performance.now();
+function fmt(n) { return n.toLocaleString(); }
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return `${h}h ${m % 60}m ${s % 60}s`;
+  if (m > 0) return `${m}m ${s % 60}s`;
+  return `${s}s`;
+}
+setInterval(() => {
+  statBeats.textContent = fmt(beatCount);
+  statRendered.textContent = fmt(heartsRendered);
+  statUptime.textContent = fmtTime(performance.now() - startTime);
+}, 250);
+
+/* SCROLL REVEAL */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.2 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
